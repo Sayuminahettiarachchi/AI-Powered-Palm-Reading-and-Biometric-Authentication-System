@@ -1,0 +1,17 @@
+{
+  "name": "Palm Reader AI: Mystic & Academic Edition",
+  "short_name": "PalmReaderAI",
+  "description": "AI-Powered Dual-Palm Reading, OpenCV DIP Pipeline, YOLOv11-Pose & Context-Aware RAG Chatbot",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070814",
+  "theme_color": "#7c3aed",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/assets/cosmic_palm_logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

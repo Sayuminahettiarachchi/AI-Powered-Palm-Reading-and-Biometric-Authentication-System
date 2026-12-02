@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070814" />
+  <title>Palm Reader AI: Mystic Vision</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css?v=5.0" />
+</head>
+<body>
+
+  <!-- Top Desktop Control Ribbon -->
+  <div class="desktop-top-ribbon">
+    <div class="brand-pill">
+      <span class="dot" id="yoloStatusDot"></span>
+      <span><strong>Palm Reader AI</strong> • Biometric Palm ID &amp; Destiny Guide</span>
+    </div>
+    <div class="ribbon-controls">
+      <button class="chip-btn active" id="btnPhoneMode" onclick="setLayoutMode('phone')">📱 Mobile Frame</button>
+      <button class="chip-btn" id="btnWideMode" onclick="setLayoutMode('wide')">🖥️ Expanded View</button>
+      <button class="chip-btn" id="btnLangToggle" onclick="cycleLanguage()">🌐 EN + සිංහල</button>
+      <button class="chip-btn" onclick="logoutBiometricSession()" title="Go to Login / Register Screen">
+        🔐 Login / Register
+      </button>
+      <button class="chip-btn" onclick="openRubricLabModal()" title="View Biometric & Image Processing Rubric Details">
+        🔬 Technical Lab
+      </button>
+      <button class="chip-btn" id="btnApiSettingsTop" onclick="openApiModal()">
+        🔑 <span id="apiKeyStatusBadge">Configure API Key</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Mobile App Shell -->
+  <div class="app-shell" id="appShell">
+
+    <!-- Phone Status Bar -->
+    <div class="mobile-status-bar">
+      <span id="clockDisplay">10:32</span>
+      <span>Palm Reader AI</span>
+      <span>5G 🔋 98%</span>
+    </div>
+
+    <!-- App Header -->
+    <header class="mobile-header">
+      <div class="header-brand">
+        <img src="/assets/cosmic_palm_logo.jpg" alt="Palm Reader AI" class="header-logo" />
+        <div>
+          <div class="header-title">Palm Reader AI</div>
+          <div class="header-subtitle" id="headerUserSubtitle">Biometric Palm ID Security</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <!-- Discreet Small Button to view all Assessment PDF Marking Details -->
+        <button class="chip-btn" onclick="openRubricLabModal()" title="Biometric & DIP Technical Details" style="padding:5px 9px;font-size:0.72rem;">
+          🔬 Lab
+        </button>
+        <button class="chip-btn" onclick="openApiModal()" title="Configure Gemini / OpenAI API Key" style="padding:5px 9px;font-size:0.72rem;">
+          🔑 API
+        </button>
+        <button class="chip-btn" id="btnHeaderLogout" onclick="logoutBiometricSession()" style="display:none;padding:5px 9px;font-size:0.72rem;border-color:#fb7185;color:#fda4af;" title="Logout to Login/Register Page">
+          🚪 Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Mobile Viewport -->
+    <main class="mobile-viewport" id="mobileViewport">
+
+      <!-- ==================================================================
+           AUTHENTICATION GATE: PROFESSIONAL LOGIN & REGISTER PAGES
+           (Shown first before unlocking the main app)
+           ================================================================== -->
+      <div id="authGateContainer">
+
+        <!-- Prominent Top Page Switcher: LOGIN vs REGISTER -->
+        <div class="hand-toggle-pills" style="margin-bottom:12px;">
+          <button class="hand-pill active" id="btnTopTabLogin" onclick="showAuthPage('login')">
+            🔓 Palm Login
+          </button>
+          <button class="hand-pill" id="btnTopTabRegister" onclick="showAuthPage('register')">
+            ✨ Register (3 Photos)
+          </button>
+        </div>
+
+        <!-- PAGE 1: BIOMETRIC PALM LOGIN PAGE (Method B: Smart Auto-Identify + 1:1) -->
+        <section id="authPageLogin" class="auth-page-card">
+          <div class="auth-hero-top">
+            <div class="auth-glow-ring">
+              <img src="/assets/cosmic_palm_logo.jpg" alt="Palm ID" class="auth-emblem" />
+            </div>
+            <h1 class="auth-title">Palm ID Login</h1>
+            <p class="auth-subtitle">
+              Scan your <strong>Left Palm</strong> to unlock your personal palmistry profile through palm line recognition
+            </p>
+          </div>
+
+          <!-- Scanner Preview Window for Left-Palm Login -->
+          <div class="auth-scanner-window" onclick="document.getElementById('bioProbeFileInput').click()">
+            <img id="bioProbePreviewImg" alt="Left Palm Scan" class="auth-scanner-img" style="display:none;" />
+            <div class="auth-scanner-corners"></div>
+            <div class="auth-scanner-laser"></div>
+            <!-- Translucent Hand Guide Overlay -->
+            <svg class="auth-hand-svg" viewBox="0 0 220 280" fill="none">
+              <path
+                d="M64 162 C36 144, 18 122, 28 102 C38 86, 58 105, 74 130 L68 50 C66 30, 86 30, 88 50 L96 116 L104 32 C106 12, 126 12, 128 32 L128 116 L142 44 C146 24, 164 28, 162 48 L152 128 L172 74 C178 58, 194 64, 188 82 L168 176 C162 224, 136 256, 102 256 C68 256, 56 218, 64 162 Z"
+                stroke="rgba(255,255,255,0.65)"
+                stroke-width="3"
+                stroke-dasharray="6 4"
+              />
+            </svg>
+            <div class="auth-scanner-pill" id="bioScannerPill">🤚 Tap to Scan Left Palm</div>
+          </div>
+
+          <input type="file" id="bioProbeFileInput" accept=".jpg,.jpeg,.png" style="display:none" onchange="handleBioProbeFile(this)" />
+
+          <div class="palm-action-row" style="margin-bottom:12px;">
+            <button class="mini-action-btn" onclick="openCameraForBiometricProbe()" style="padding:9px;">📷 Scan with Camera</button>
+            <button class="mini-action-btn" onclick="document.getElementById('bioProbeFileInput').click()" style="padding:9px;">🖼️ Choose Palm Photo</button>
+            <button class="mini-action-btn" id="btnClearBioProbe" onclick="resetBiometricProbeUI()" style="display:none;padding:9px;flex:0 0 auto;border-color:#fb7185;color:#fda4af;" title="Clear captured palm">✕</button>
+          </div>
+
+          <!-- Method B: Smart Auto-Identify OR Specific User Verification -->
+          <div class="form-group" style="margin-bottom:12px;">
+            <label style="display:flex;justify-content:space-between;">
+              <span>Recognition Mode (ක්‍රමය B)</span>
+              <span style="color:#67e8f9;font-weight:400;">Auto or 1:1 Verify</span>
+            </label>
+            <select id="bioVerifyUserId" class="form-control">
+              <option value="AUTO">✨ Smart Auto-Identify (අත්ලෙන් ස්වයංක්‍රීයව හඳුනාගන්න)</option>
+              <option value="USR-001">👤 Kasun Perera (1:1 Verify)</option>
+              <option value="USR-002">👤 Nimali Silva (1:1 Verify)</option>
+              <option value="USR-003">👤 Malith Fernando (1:1 Verify)</option>
+            </select>
+          </div>
+
+          <!-- Login Status Feedback Banner -->
+          <div id="authLoginFeedbackBox" style="display:none;margin-bottom:12px;"></div>
+
+          <!-- Primary Login Button (Locked until user captures or chooses a Left Palm photo) -->
+          <button class="primary-cta-btn" id="btnPalmLoginSubmit" onclick="executeBiometricVerify()" disabled style="margin-bottom:14px;">
+            <span id="btnPalmLoginLabel">🤚 Scan or Upload Left Palm First</span>
+          </button>
+
+          <!-- Switch to Register Page Link -->
+          <div class="auth-switch-footer">
+            <span>Don't have a Palm ID yet?</span>
+            <button class="auth-link-btn" onclick="showAuthPage('register')">
+              ✨ Register New Palm (3 Photos) →
+            </button>
+          </div>
+        </section>
+
+        <!-- PAGE 2: BIOMETRIC PALM REGISTER PAGE (Name + 3 Palm Photos) -->
+        <section id="authPageRegister" class="auth-page-card" style="display:none;">
+          <div class="auth-hero-top" style="margin-bottom:12px;">
+            <h1 class="auth-title">Create Palm ID</h1>
+            <p class="auth-subtitle">
+              Enter your name and add <strong>3 photos of your Left Palm</strong> so our AI can learn and remember your unique palm lines
+            </p>
+          </div>
+
+          <div class="form-group">
+            <label>👤 Your Name (ඔබේ නම)</label>
+            <input type="text" id="enrollUserName" class="form-control" placeholder="e.g. Ravindu Perera" />
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:0.76rem;font-weight:700;color:#c4b5fd;">🤚 3 Left-Palm Photos (වම් අත්ලේ ඡායාරූප 3ක්)</span>
+            <button type="button" class="chip-btn" onclick="autoFillThreeEnrollmentSamples()" style="font-size:0.68rem;padding:4px 9px;">
+              ⚡ Demo Fill 3 Photos
+            </button>
+          </div>
+
+          <div class="enroll-slots-grid">
+            <!-- Slot 0 -->
+            <div class="enroll-slot-card">
+              <div class="enroll-slot-box" id="enrollSlot0" onclick="openEnrollSlotPicker(0)" title="Tap to capture or change Photo 1">
+                <img id="enrollImg0" style="display:none;" alt="Palm Photo 1" />
+                <div class="slot-placeholder" id="enrollPlaceholder0">
+                  <span style="font-size:1.3rem;">📷</span>
+                  <span style="font-size:0.68rem;color:var(--text-secondary);font-weight:600;margin-top:2px;">Photo #1</span>
+                  <span style="font-size:0.56rem;color:var(--text-muted);">Sample 1</span>
+                </div>
+                <div class="slot-ready-badge" id="enrollBadge0" style="display:none;">✓ Ready</div>
+              </div>
+              <div class="slot-action-btns">
+                <button type="button" class="slot-mini-btn cam" onclick="event.stopPropagation(); openCameraForEnrollSlot(0)" title="Snap with Camera">📷 Cam</button>
+                <button type="button" class="slot-mini-btn file" onclick="event.stopPropagation(); triggerEnrollSlotFile(0)" title="Upload File">🖼️ File</button>
+              </div>
+            </div>
+
+            <!-- Slot 1 -->
+            <div class="enroll-slot-card">
+              <div class="enroll-slot-box" id="enrollSlot1" onclick="openEnrollSlotPicker(1)" title="Tap to capture or change Photo 2">
+                <img id="enrollImg1" style="display:none;" alt="Palm Photo 2" />
+                <div class="slot-placeholder" id="enrollPlaceholder1">
+                  <span style="font-size:1.3rem;">📷</span>
+                  <span style="font-size:0.68rem;color:var(--text-secondary);font-weight:600;margin-top:2px;">Photo #2</span>
+                  <span style="font-size:0.56rem;color:var(--text-muted);">Sample 2</span>
+                </div>
+                <div class="slot-ready-badge" id="enrollBadge1" style="display:none;">✓ Ready</div>
+              </div>
+              <div class="slot-action-btns">
+                <button type="button" class="slot-mini-btn cam" onclick="event.stopPropagation(); openCameraForEnrollSlot(1)" title="Snap with Camera">📷 Cam</button>
+                <button type="button" class="slot-mini-btn file" onclick="event.stopPropagation(); triggerEnrollSlotFile(1)" title="Upload File">🖼️ File</button>
+              </div>
+            </div>
+
+            <!-- Slot 2 -->
+            <div class="enroll-slot-card">
+              <div class="enroll-slot-box" id="enrollSlot2" onclick="openEnrollSlotPicker(2)" title="Tap to capture or change Photo 3">
+                <img id="enrollImg2" style="display:none;" alt="Palm Photo 3" />
+                <div class="slot-placeholder" id="enrollPlaceholder2">
+                  <span style="font-size:1.3rem;">📷</span>
+                  <span style="font-size:0.68rem;color:var(--text-secondary);font-weight:600;margin-top:2px;">Photo #3</span>
+                  <span style="font-size:0.56rem;color:var(--text-muted);">Sample 3</span>
+                </div>
+                <div class="slot-ready-badge" id="enrollBadge2" style="display:none;">✓ Ready</div>
+              </div>
+              <div class="slot-action-btns">
+                <button type="button" class="slot-mini-btn cam" onclick="event.stopPropagation(); openCameraForEnrollSlot(2)" title="Snap with Camera">📷 Cam</button>
+                <button type="button" class="slot-mini-btn file" onclick="event.stopPropagation(); triggerEnrollSlotFile(2)" title="Upload File">🖼️ File</button>
+              </div>
+            </div>
+          </div>
+          <input type="file" id="enrollSlotFileInput" accept=".jpg,.jpeg,.png,image/jpeg,image/png" style="display:none" onchange="handleEnrollSlotFileChange(this)" />
+
+          <label style="display:flex;align-items:flex-start;gap:8px;font-size:0.71rem;color:#cbd5e1;margin:10px 0 14px;cursor:pointer;">
+            <input type="checkbox" id="enrollConsentCheck" checked style="margin-top:3px;" />
+            <span>I consent to storing my palm line biometric template so I can log in using palm recognition.</span>
+          </label>
+
+          <div id="bioEnrollResultBox" style="margin-bottom:10px;"></div>
+
+          <button class="primary-cta-btn" onclick="submitBiometricEnrollment()" style="margin-bottom:12px;">
+            <span>✨ Remember My Palm &amp; Register</span>
+          </button>
+
+          <div class="auth-switch-footer">
+            <span>Already registered your palm?</span>
+            <button class="auth-link-btn" onclick="showAuthPage('login')">
+              ← Back to Palm ID Login
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ==================================================================
+           MAIN UNLOCKED APPLICATION SCREENS (Hidden until Palm Login succeeds)
+           ================================================================== -->
+      <div id="mainUnlockedApp" style="display:none;">
+
+        <!-- TAB 1: HOME & DUAL-PALM SCANNER -->
+        <section class="tab-screen active" id="tab-scanner">
+
+          <!-- Logged-In User Welcome Banner -->
+          <div class="logged-user-banner" id="loggedUserWelcomeBanner">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="verified-avatar-badge">🤚</div>
+              <div>
+                <div style="font-size:0.82rem;font-weight:700;color:#ffffff;" id="welcomeUserNameText">Welcome, Kasun Perera</div>
+                <div style="font-size:0.68rem;color:#6ee7b7;" id="welcomeUserScoreText">✓ Left Palm Biometric ID Verified</div>
+              </div>
+            </div>
+            <button class="chip-btn" onclick="openRubricLabModal()" style="font-size:0.68rem;padding:4px 10px;">
+              🔬 View Scan Metrics
+            </button>
+          </div>
+
+          <!-- Cosmic Hero with Rotating Zodiac Wheel -->
+          <div class="cosmic-hero-card">
+            <div class="zodiac-wheel-wrap">
+              <svg class="zodiac-ring-svg" viewBox="0 0 200 200" fill="none">
+                <circle cx="100" cy="100" r="94" stroke="rgba(216,180,254,0.35)" stroke-width="1" stroke-dasharray="4 4"/>
+                <circle cx="100" cy="100" r="76" stroke="rgba(245,158,11,0.4)" stroke-width="1"/>
+                <circle cx="100" cy="100" r="56" stroke="rgba(56,189,248,0.3)" stroke-width="1"/>
+                <g fill="#fde68a" font-size="11" font-family="serif" text-anchor="middle">
+                  <text x="100" y="18">♑</text>
+                  <text x="142" y="28">♐</text>
+                  <text x="174" y="58">♏</text>
+                  <text x="185" y="103">♎</text>
+                  <text x="174" y="146">♍</text>
+                  <text x="142" y="176">♌</text>
+                  <text x="100" y="188">♋</text>
+                  <text x="58" y="176">♊</text>
+                  <text x="26" y="146">♉</text>
+                  <text x="15" y="103">♈</text>
+                  <text x="26" y="58">♓</text>
+                  <text x="58" y="28">♒</text>
+                </g>
+              </svg>
+              <img src="/assets/cosmic_palm_logo.jpg" alt="Cosmic Palm" class="hero-emblem-img" />
+            </div>
+            <h1 class="hero-heading">Palm Reader AI: Mystic Vision</h1>
+            <p class="hero-tagline">
+              Discover your inner potential, life path, and destiny through AI-powered palm reading.
+            </p>
+          </div>
+
+          <!-- 1-Click Sample Test Pairs Bar -->
+          <div class="sample-bar-card">
+            <div class="section-label">
+              <span>🧪 Instant Sample Palms</span>
+            </div>
+            <div class="sample-chips-row">
+              <button class="sample-chip" onclick="loadSamplePair('pair1')">✨ Pair 01: Studio Clear</button>
+              <button class="sample-chip" onclick="loadSamplePair('pair2')">☀️ Pair 02: Warm Natural</button>
+              <button class="sample-chip" onclick="loadSamplePair('pair3')">🔍 Pair 03: Deep Creases</button>
+              <button class="sample-chip error-demo" onclick="loadSamplePair('low_quality')">⚠️ Case 04: Blurry/Dark (Error Test)</button>
+            </div>
+          </div>
+
+          <!-- Dual-Palm Upload & Live Camera Cards -->
+          <div class="section-label">
+            <span>🖐️ Dual-Palm Upload &amp; Quality Check</span>
+          </div>
+
+          <div class="dual-palm-grid">
+            <!-- LEFT PALM CARD -->
+            <div class="palm-upload-card" id="cardLeftPalm">
+              <div class="palm-card-header">
+                <span>🤚 Left Palm (වම් අත්ල)</span>
+                <span class="status-dot-badge" id="badgeLeftStatus">Required</span>
+              </div>
+              <div class="palm-preview-box" onclick="triggerFileSelect('left')">
+                <img id="imgPreviewLeft" class="palm-preview-img" alt="Left Palm Preview" />
+                <div id="placeholderLeft" style="text-align:center;">
+                  <svg class="palm-placeholder-svg" viewBox="0 0 120 150" fill="none" stroke-width="2.5">
+                    <path d="M35 85 C20 75, 12 65, 18 55 C23 48, 34 58, 42 70 L38 28 C37 18, 47 18, 48 28 L52 62 L56 18 C57 8, 67 8, 68 18 L68 62 L75 24 C77 14, 86 16, 85 26 L80 68 L90 40 C93 32, 101 35, 98 44 L88 92 C85 118, 72 135, 55 135 C38 135, 32 115, 35 85 Z"/>
+                    <path d="M45 88 Q65 92 84 82" stroke="#ff827d" stroke-width="2"/>
+                    <path d="M40 96 Q62 100 80 108" stroke="#2dd2fa" stroke-width="2"/>
+                    <path d="M42 82 Q58 102 52 128" stroke="#28f582" stroke-width="2"/>
+                  </svg>
+                  <div style="font-size:0.7rem;color:var(--text-muted);">Tap to Upload or Scan<br/><strong style="color:#c4b5fd;">Innate Potential</strong></div>
+                </div>
+              </div>
+              <input type="file" id="fileInputLeft" accept=".jpg,.jpeg,.png,image/jpeg,image/png" style="display:none" onchange="handleFileInputChange('left', this)" />
+              <div class="palm-action-row">
+                <button class="mini-action-btn" onclick="openCameraModal('left')">📷 Camera</button>
+                <button class="mini-action-btn" onclick="triggerFileSelect('left')">🖼️ Gallery</button>
+              </div>
+              <div class="validation-feedback-box" id="feedbackLeft"></div>
+            </div>
+
+            <!-- RIGHT PALM CARD -->
+            <div class="palm-upload-card" id="cardRightPalm">
+              <div class="palm-card-header">
+                <span>✋ Right Palm (දකුණු අත්ල)</span>
+                <span class="status-dot-badge" id="badgeRightStatus">Required</span>
+              </div>
+              <div class="palm-preview-box" onclick="triggerFileSelect('right')">
+                <img id="imgPreviewRight" class="palm-preview-img" alt="Right Palm Preview" />
+                <div id="placeholderRight" style="text-align:center;">
+                  <svg class="palm-placeholder-svg flip-right" viewBox="0 0 120 150" fill="none" stroke-width="2.5">
+                    <path d="M35 85 C20 75, 12 65, 18 55 C23 48, 34 58, 42 70 L38 28 C37 18, 47 18, 48 28 L52 62 L56 18 C57 8, 67 8, 68 18 L68 62 L75 24 C77 14, 86 16, 85 26 L80 68 L90 40 C93 32, 101 35, 98 44 L88 92 C85 118, 72 135, 55 135 C38 135, 32 115, 35 85 Z"/>
+                    <path d="M45 88 Q65 92 84 82" stroke="#ff827d" stroke-width="2"/>
+                    <path d="M40 96 Q62 100 80 108" stroke="#2dd2fa" stroke-width="2"/>
+                    <path d="M42 82 Q58 102 52 128" stroke="#28f582" stroke-width="2"/>
+                  </svg>
+                  <div style="font-size:0.7rem;color:var(--text-muted);">Tap to Upload or Scan<br/><strong style="color:#67e8f9;">Active Path</strong></div>
+                </div>
+              </div>
+              <input type="file" id="fileInputRight" accept=".jpg,.jpeg,.png,image/jpeg,image/png" style="display:none" onchange="handleFileInputChange('right', this)" />
+              <div class="palm-action-row">
+                <button class="mini-action-btn" onclick="openCameraModal('right')">📷 Camera</button>
+                <button class="mini-action-btn" onclick="triggerFileSelect('right')">🖼️ Gallery</button>
+              </div>
+              <div class="validation-feedback-box" id="feedbackRight"></div>
+            </div>
+          </div>
+
+          <!-- Primary End-to-End Execute Button -->
+          <button class="primary-cta-btn" id="btnRunFullAnalysis" onclick="runFullDualPalmAnalysis()">
+            <span>🔮 Analyze Both Palms &amp; Generate AI Reading</span>
+          </button>
+
+        </section>
+
+        <!-- TAB 2: HAND ANALYSIS & NEON LINES -->
+        <section class="tab-screen" id="tab-analysis">
+          <div class="section-label">
+            <span>🖐️ Palm Feature Identification</span>
+            <span id="analysisModelBadge" style="font-size:0.66rem;color:#67e8f9;">AI Vision</span>
+          </div>
+
+          <div class="hand-toggle-pills">
+            <button class="hand-pill active" id="btnViewLeftHand" onclick="switchAnalysisHand('left')">🤚 Left Palm</button>
+            <button class="hand-pill" id="btnViewRightHand" onclick="switchAnalysisHand('right')">✋ Right Palm</button>
+          </div>
+
+          <div class="hand-toggle-pills" style="margin-bottom:10px;">
+            <button class="chip-btn active" id="btnModeMystic" onclick="switchAnnotationStyle('mystic')" style="flex:1;justify-content:center;">
+              ✨ Mystic Neon Lines (App View)
+            </button>
+            <button class="chip-btn" id="btnModeAcademic" onclick="switchAnnotationStyle('academic')" style="flex:1;justify-content:center;">
+              🎯 Detailed Keypoints View
+            </button>
+          </div>
+
+          <div class="annotated-viewer-card">
+            <img id="annotatedPalmImage" class="annotated-main-img" alt="Annotated Palm" />
+            <div class="line-legend-bar">
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--line-life);box-shadow:0 0 8px var(--line-life);"></i> Life Line (ජීවන)</span>
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--line-head);box-shadow:0 0 8px var(--line-head);"></i> Head Line (ශීර්ෂ)</span>
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--line-heart);box-shadow:0 0 8px var(--line-heart);"></i> Heart Line (හෘද)</span>
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--line-fate);box-shadow:0 0 8px var(--line-fate);"></i> Fate Line (දෛව)</span>
+            </div>
+          </div>
+
+          <div id="palmShapeAndUncertaintyBox" class="report-section-card">
+            <h3>📐 Palm Geometry &amp; Detection Certainty</h3>
+            <p id="palmShapeSummaryText">Upload and analyze both palms on Tab 1 to view extracted geometric measurements and confidence badges.</p>
+          </div>
+
+          <div class="feature-cards-stack" id="featureCardsContainer"></div>
+
+          <button class="primary-cta-btn" onclick="switchTab('report')" style="margin-top:14px;">
+            <span>📜 Open Full Mystic Reading Dashboard →</span>
+          </button>
+        </section>
+
+        <!-- TAB 3: DIGITAL IMAGE PROCESSING LAB -->
+        <section class="tab-screen" id="tab-dip">
+          <div class="section-label">
+            <span>🔬 Digital Image Processing &amp; Enhancement</span>
+          </div>
+
+          <div class="hand-toggle-pills">
+            <button class="hand-pill active" id="btnDipLeft" onclick="switchDipHand('left')">🤚 Left Palm Pipeline</button>
+            <button class="hand-pill" id="btnDipRight" onclick="switchDipHand('right')">✋ Right Palm Pipeline</button>
+          </div>
+
+          <div class="report-section-card" id="dipMetricsBanner">
+            <h3>📊 Quantitative Enhancement Metrics</h3>
+            <div class="metrics-mini-grid" id="dipMetricsGrid">
+              <div class="metric-pill"><span>Contrast Gain</span><strong>+0.0%</strong></div>
+              <div class="metric-pill"><span>Entropy (Bits)</span><strong>0.00</strong></div>
+              <div class="metric-pill"><span>Crease Density</span><strong>0.0%</strong></div>
+            </div>
+          </div>
+
+          <div class="dip-stages-grid" id="dipStagesGrid"></div>
+        </section>
+
+        <!-- TAB 4: PALM READING REPORT -->
+        <section class="tab-screen" id="tab-report">
+          <div class="section-label">
+            <span>📜 Complete Palm Reading Report</span>
+            <button class="chip-btn" onclick="regenerateReportWithCurrentKey()">🔄 Regenerate</button>
+          </div>
+
+          <div id="reportContentContainer">
+            <div class="report-section-card">
+              <h3>✨ Ready for Dual-Palm Analysis</h3>
+              <p>Select a sample palm pair or upload your Left and Right palm photographs on the Scanner tab to generate your structured comparative palmistry report.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: CONTEXT-AWARE AI CHATBOT -->
+        <section class="tab-screen" id="tab-chat">
+          <div class="section-label">
+            <span>💬 AI Palmistry Chatbot</span>
+          </div>
+
+          <div class="chat-container">
+            <div class="chat-questions-strip">
+              <button class="quick-q-chip" onclick="askPresetQuestion('What does my heart line say about love and marriage?')">❤️ Love &amp; Marriage?</button>
+              <button class="quick-q-chip" onclick="askPresetQuestion('What career fields suit my palm lines?')">💼 Career Suggestions?</button>
+              <button class="quick-q-chip" onclick="askPresetQuestion('What are my financial and wealth prospects?')">💰 Wealth &amp; Fortune?</button>
+              <button class="quick-q-chip" onclick="askPresetQuestion('Tell me about my future life timeline phases')">🔮 Life Timeline?</button>
+              <button class="quick-q-chip" onclick="askPresetQuestion('What are my lucky colors, numbers and favorable days?')">🍀 Lucky Colors &amp; Numbers?</button>
+              <button class="quick-q-chip" onclick="askPresetQuestion('මගේ වම් සහ දකුණු අත්ලේ රේඛා අතර පෙනෙන ප්‍රධාන වෙනස්කම් සහ විශේෂතා මොනවාද?')">🇱🇰 වම් vs දකුණු අත්ල</button>
+            </div>
+
+            <div class="chat-messages-list" id="chatMessagesList">
+              <div class="chat-bubble assistant">
+                👋 <strong>Welcome to the AI Palmistry Assistant!</strong><br/>
+                Once you scan your Left and Right palms, you can ask me anything about your Heart Line, Head Line, Life Line, Fate Line, career, relationships, and destiny!
+              </div>
+            </div>
+
+            <div class="chat-input-bar">
+              <input
+                type="text"
+                id="chatInputField"
+                class="chat-input-field"
+                placeholder="Ask about your palm lines, left vs right palm, career..."
+                onkeydown="if(event.key==='Enter') sendChatMessage()"
+              />
+              <button class="chat-send-btn" onclick="sendChatMessage()">➤</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+    </main>
+
+    <!-- Bottom Mobile App Navigation Bar (Hidden until user logs in via Palm ID) -->
+    <nav class="mobile-bottom-nav" id="mainBottomNav" style="display:none;">
+      <button class="nav-tab-btn active" id="nav-scanner" onclick="switchTab('scanner')">
+        <span class="nav-icon">🖐️</span>
+        <span>Scanner</span>
+      </button>
+      <button class="nav-tab-btn" id="nav-analysis" onclick="switchTab('analysis')">
+        <span class="nav-icon">✨</span>
+        <span>Lines AI</span>
+      </button>
+      <button class="nav-tab-btn" id="nav-dip" onclick="switchTab('dip')">
+        <span class="nav-icon">🔬</span>
+        <span>DIP Lab</span>
+      </button>
+      <button class="nav-tab-btn" id="nav-report" onclick="switchTab('report')">
+        <span class="nav-icon">📜</span>
+        <span>Reading</span>
+      </button>
+      <button class="nav-tab-btn" id="nav-chat" onclick="switchTab('chat')">
+        <span class="nav-icon">💬</span>
+        <span>Chatbot</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- ==========================================================================
+       DISCREET TECHNICAL LAB & RUBRIC INSPECTOR MODAL (Opened via "🔬 Lab" Button)
+       Contains all 100-Mark Assessment Criteria for Viva / Examiner Demonstration
+       ========================================================================== -->
+  <div class="modal-backdrop" id="rubricLabModalBackdrop">
+    <div class="settings-modal-card" style="max-width:640px;max-height:88vh;display:flex;flex-direction:column;padding:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div>
+          <h3 style="font-size:1rem;color:#67e8f9;">🔬 Biometric &amp; Image Processing Inspector</h3>
+          <div style="font-size:0.7rem;color:var(--text-muted);">
+            ROI Alignment • Dual-Feature Extraction (Method A vs B) • Threshold • FAR/FRR • Audit Log
+          </div>
+        </div>
+        <button class="chip-btn" onclick="closeRubricLabModal()">✕ Close</button>
+      </div>
+
+      <!-- 4 Inspector Tabs inside Modal -->
+      <div class="hand-toggle-pills" style="margin-bottom:12px;">
+        <button class="chip-btn active" id="btnBioSubVerify" onclick="switchBioSubTab('verify')" style="flex:1;justify-content:center;">
+          🔬 ROI &amp; Scores
+        </button>
+        <button class="chip-btn" id="btnBioSubEval" onclick="switchBioSubTab('eval')" style="flex:1;justify-content:center;">
+          📊 FAR / FRR
+        </button>
+        <button class="chip-btn" id="btnBioSubAudit" onclick="switchBioSubTab('audit')" style="flex:1;justify-content:center;">
+          📜 Audit &amp; Users
+        </button>
+      </div>
+
+      <div style="flex:1;overflow-y:auto;padding-right:4px;">
+        <!-- TAB A: ROI Visualizations, Method A vs Method B Scores & Threshold Calibration -->
+        <div id="bioPanelVerify">
+          <div class="report-section-card" style="margin-bottom:10px;">
+            <h3>⚙️ Matching Method &amp; Calibrated Threshold Control</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;">
+              <div>
+                <label style="font-size:0.72rem;color:#cbd5e1;display:block;margin-bottom:4px;">Active Feature Method</label>
+                <select id="bioMatchingMode" class="form-control">
+                  <option value="fused">Fused (Method A + Method B)</option>
+                  <option value="approach_a">Method A: Black-Hat Crease + Sobel/Canny</option>
+                  <option value="approach_b">Method B: 2D Gabor Filter Bank + LBP + GLCM</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.72rem;color:#cbd5e1;display:block;margin-bottom:4px;">
+                  Similarity Threshold: <strong id="bioThreshLabel" style="color:#28f582;">75.0%</strong>
+                </label>
+                <input
+                  type="range"
+                  id="bioThresholdSlider"
+                  min="50"
+                  max="95"
+                  step="1"
+                  value="75"
+                  style="width:100%;margin-top:8px;"
+                  oninput="document.getElementById('bioThreshLabel').textContent = this.value + '.0%'"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div id="bioVerifyResultContainer">
+            <div class="report-section-card">
+              <h3>🤚 Perform a Palm Login Scan to Inspect ROI &amp; Feature Maps</h3>
+              <p>Scan or verify a palm on the Login screen to view the extracted 256×256 ROI, Method A Crease/Edge map, Method B Gabor/LBP map, and similarity scores here.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB B: FAR / FRR / Accuracy / Confusion Matrix Benchmark -->
+        <div id="bioPanelEval" style="display:none;">
+          <div class="report-section-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <h3>📊 Method Comparison &amp; FAR / FRR Evaluation</h3>
+              <button class="chip-btn" onclick="loadBiometricEvaluation()">🔄 Run Benchmark</button>
+            </div>
+            <p style="font-size:0.73rem;margin-bottom:10px;">
+              Compares <strong>Method A</strong> (Morphological Black-Hat Crease + Sobel/Canny Grid) vs. <strong>Method B</strong> (Multi-Orientation 2D Gabor Filter Bank + LBP + GLCM) vs. <strong>Fusion</strong> across genuine and impostor trials.
+            </p>
+            <div id="bioEvalTableContainer"></div>
+          </div>
+        </div>
+
+        <!-- TAB C: Enrolled Templates & Minimal Authentication Audit Log -->
+        <div id="bioPanelAudit" style="display:none;">
+          <div class="report-section-card">
+            <h3>👥 Registered Palm Templates (Consent &amp; Deletion Control)</h3>
+            <div class="bio-table-wrap" id="bioUsersTableWrap"></div>
+          </div>
+
+          <div class="report-section-card">
+            <h3>📜 Authentication Audit Log (No Raw Images Stored)</h3>
+            <div class="bio-table-wrap" id="bioAuditLogsWrap"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       ANIMATED SCANNING PROGRESS MODAL
+       ========================================================================== -->
+  <div class="scanning-modal-overlay" id="scanningOverlay">
+    <div class="scan-stage-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:700;font-size:0.95rem;color:#e2e8f0;" id="scanningStatusTitle">Scanning Palm Lines...</span>
+        <span style="font-size:0.75rem;color:#38bdf8;">AI Palm Scanner</span>
+      </div>
+
+      <div class="scan-image-frame">
+        <img id="scanningPreviewImg" class="scan-palm-img" alt="Scanning Palm" />
+        <div class="scan-laser-beam"></div>
+      </div>
+
+      <div class="scan-progress-list">
+        <div class="scan-progress-item">
+          <div class="scan-icon-box">🖐️</div>
+          <div class="scan-bar-col">
+            <div class="scan-bar-label">
+              <span>Palm Shape &amp; ROI Alignment</span>
+              <span id="pctPalmShape">0%</span>
+            </div>
+            <div class="scan-bar-track"><div class="scan-bar-fill" id="barPalmShape"></div></div>
+          </div>
+        </div>
+
+        <div class="scan-progress-item">
+          <div class="scan-icon-box">☝️</div>
+          <div class="scan-bar-col">
+            <div class="scan-bar-label">
+              <span>Crease &amp; Gabor Texture Features</span>
+              <span id="pctFinger">0%</span>
+            </div>
+            <div class="scan-bar-track"><div class="scan-bar-fill" id="barFinger"></div></div>
+          </div>
+        </div>
+
+        <div class="scan-progress-item">
+          <div class="scan-icon-box">🧬</div>
+          <div class="scan-bar-col">
+            <div class="scan-bar-label">
+              <span>Palm Print &amp; Major Lines</span>
+              <span id="pctPalmPrint">0%</span>
+            </div>
+            <div class="scan-bar-track"><div class="scan-bar-fill" id="barPalmPrint"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       LIVE CAMERA VIEWFINDER MODAL
+       ========================================================================== -->
+  <div class="camera-modal-overlay" id="cameraModal">
+    <div class="camera-top-bar">
+      <button class="chip-btn" onclick="closeCameraModal()">← Back</button>
+      <div style="font-weight:700;font-size:0.92rem;text-align:center;" id="cameraHeaderTitle">Hand Analysis (Left Palm)</div>
+      <div style="display:flex;gap:6px;">
+        <button class="chip-btn" id="btnMirrorCam" onclick="toggleCameraMirror()" title="Mirror Camera Feed">🪞 Mirror</button>
+        <button class="chip-btn" onclick="toggleCameraHandSide()" title="Switch Hand Guide">🔄 Flip Hand</button>
+      </div>
+    </div>
+
+    <div class="camera-stage">
+      <div class="camera-connecting-spinner" id="cameraConnectingSpinner">
+        <div class="pulse-cam-ring"></div>
+        <div style="font-weight:600;margin-top:8px;">📷 Connecting camera...</div>
+        <div style="font-size:0.72rem;color:#94a3b8;margin-top:4px;">Please click "Allow" if your browser prompts for camera access</div>
+      </div>
+
+      <video id="cameraVideo" class="camera-video" autoplay playsinline muted></video>
+      <canvas id="cameraCaptureCanvas" style="display:none;"></canvas>
+      <img id="cameraCapturedImg" class="camera-captured-preview" alt="Captured Palm" />
+
+      <div class="camera-scanner-brackets"></div>
+
+      <svg id="cameraHandOutlineSvg" class="camera-hand-guide-svg" viewBox="0 0 220 280" fill="none">
+        <path
+          d="M64 162 C36 144, 18 122, 28 102 C38 86, 58 105, 74 130 L68 50 C66 30, 86 30, 88 50 L96 116 L104 32 C106 12, 126 12, 128 32 L128 116 L142 44 C146 24, 164 28, 162 48 L152 128 L172 74 C178 58, 194 64, 188 82 L168 176 C162 224, 136 256, 102 256 C68 256, 56 218, 64 162 Z"
+          stroke="rgba(255,255,255,0.82)"
+          stroke-width="4"
+          fill="rgba(255,255,255,0.08)"
+        />
+      </svg>
+
+      <div class="camera-instruction-pill">
+        <span class="blue-dot"></span>
+        <span id="cameraInstructionText">Turn your palm toward the camera</span>
+      </div>
+    </div>
+
+    <div class="camera-bottom-bar" id="cameraShutterBar">
+      <button class="cam-circle-btn" onclick="triggerGalleryFromCamera()">
+        <div class="cam-circle-icon">🖼️</div>
+        <span>Gallery</span>
+      </button>
+      <button class="cam-shutter-hand-btn" onclick="captureCameraFrame()" title="Capture Palm">
+        ✋
+      </button>
+      <button class="cam-circle-btn" onclick="toggleCameraFlash()">
+        <div class="cam-circle-icon" id="flashBtnIcon">⚡</div>
+        <span>Flash</span>
+      </button>
+    </div>
+
+    <div class="camera-confirm-bar" id="cameraConfirmBar">
+      <button class="confirm-Reject-btn" onclick="retakeCameraFrame()" title="Retake">✕</button>
+      <div style="font-size:0.8rem;color:#cbd5e1;text-align:center;">Confirm Palm Photo?</div>
+      <button class="confirm-accept-btn" onclick="acceptCameraFrame()" title="Use Photo">✓</button>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       API KEY CONFIGURATION MODAL (Gemini / OpenAI)
+       ========================================================================== -->
+  <div class="modal-backdrop" id="apiModalBackdrop">
+    <div class="settings-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="font-size:1.05rem;">🔑 AI API Key Configuration</h3>
+        <button class="chip-btn" onclick="closeApiModal()">✕</button>
+      </div>
+      <p style="font-size:0.76rem;color:var(--text-secondary);margin-bottom:14px;line-height:1.45;">
+        Configure your <strong>DeepSeek</strong>, <strong>Google Gemini</strong>, or <strong>OpenAI</strong> API key to generate your personalized AI Palm Reading Report and chat with the AI Palmistry Assistant.
+      </p>
+
+      <div class="form-group">
+        <label>LLM Provider</label>
+        <select id="selectLlmProvider" class="form-control" onchange="toggleApiModalProviderFields()">
+          <option value="deepseek">DeepSeek (DeepSeek-V3 / R1 Reasoner)</option>
+          <option value="gemini">Google Gemini (Official google-genai SDK)</option>
+          <option value="openai">OpenAI (GPT-4o / GPT-4o-mini)</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="grpDeepseekFields">
+        <label>DeepSeek API Key</label>
+        <input type="password" id="inputDeepseekKey" class="form-control" placeholder="pa-... or sk-..." />
+        <div style="margin-top:6px;">
+          <label style="font-size:0.7rem;color:var(--text-muted);">DeepSeek Model</label>
+          <select id="selectDeepseekModel" class="form-control" style="margin-top:3px;">
+            <option value="deepseek-chat">deepseek-chat (DeepSeek-V3)</option>
+            <option value="deepseek-reasoner">deepseek-reasoner (DeepSeek-R1)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group" id="grpGeminiFields" style="display:none;">
+        <label>Google Gemini API Key (AI Studio)</label>
+        <input type="password" id="inputGeminiKey" class="form-control" placeholder="AIzaSy..." />
+        <div style="margin-top:6px;">
+          <label style="font-size:0.7rem;color:var(--text-muted);">Gemini Model</label>
+          <select id="selectGeminiModel" class="form-control" style="margin-top:3px;">
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended Fast Multimodal)</option>
+            <option value="gemini-4-argon">gemini-4-argon (Frontier Reasoning)</option>
+            <option value="gemini-4-carbon">gemini-4-carbon (Max Frontier Reasoning)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (High-Throughput Lite)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group" id="grpOpenaiFields" style="display:none;">
+        <label>OpenAI API Key (Optional if using OpenAI)</label>
+        <input type="password" id="inputOpenaiKey" class="form-control" placeholder="sk-..." />
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:18px;">
+        <button class="primary-cta-btn" style="margin-bottom:0;" onclick="saveApiConfiguration()">
+          💾 Save API Key &amp; Activate LLM
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/app.js?v=5.2"></script>
+</body>
+</html>
